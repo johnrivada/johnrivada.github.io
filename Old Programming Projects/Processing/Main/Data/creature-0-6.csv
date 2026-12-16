@@ -1,0 +1,3 @@
+id,layer1,node1,layer2,node2,weight,type,recursion,age
+0,2,5,1,3,2.5659432,1.0,1.0,0
+1,0,2,0,3,0.10004228,0.0,0.0,0
