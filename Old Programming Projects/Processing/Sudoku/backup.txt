@@ -1,0 +1,207 @@
+class Solver {
+  Board board;
+  ArrayList<ArrayList<Integer>> bInfo;
+
+  int numOneSpot;
+  ArrayList<Integer> numOneSpotIndexes;
+
+  int numHundred;
+  ArrayList<Integer> numHundredIndexes;
+
+  Solver(Board b) {
+    board = b;
+    bInfo = new ArrayList<ArrayList<Integer>>();
+    numOneSpot = 0;
+    numHundred = 0;
+  }
+
+  void getInfo() {
+    bInfo = new ArrayList<ArrayList<Integer>>();
+
+    for (int bX = 0; bX < board.bSquare.size(); bX++) {
+      for (int bY = 0; bY < board.bSquare.get(bX).size(); bY++) {
+        for (int sX = 0; sX < board.bSquare.get(bX).get(bY).sSquare.size(); sX++) {
+          for (int sY = 0; sY < board.bSquare.get(bX).get(bY).sSquare.get(sX).size(); sY++) {
+            board.getSmallSquare(bX, bY, sX, sY).updateInfo();
+            ArrayList<Integer> sInfo = new ArrayList<Integer>();
+            sInfo.add(bX);
+            sInfo.add(bY);
+            sInfo.add(sX);
+            sInfo.add(sY);
+
+            ArrayList<Integer> sSquareInfo = new ArrayList<Integer>();
+            sSquareInfo = board.getSmallSquare(bX, bY, sX, sY).getInfo();
+            if (sSquareInfo != null) {
+              for (int property : sSquareInfo) {
+                sInfo.add(property);
+              }
+
+              bInfo.add(sInfo);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  void solve() {
+    getInfo();
+    numOneSpot = 0;
+    numOneSpotIndexes = new ArrayList<Integer>();
+
+    numHundred = 0;
+    numHundredIndexes = new ArrayList<Integer>();
+
+    for (int i = 0; i < bInfo.size(); i++) {
+      if (bInfo.get(i).get(4) == 1) {
+        numOneSpot++;
+        numOneSpotIndexes.add(i);
+      }
+
+      if (bInfo.get(i).get(6) == 100) {
+        numHundred++;
+        numHundredIndexes.add(i);
+      }
+    }
+
+    println("Found " + numHundred + " spots with a 100% chance and " + numOneSpot + " spots with only one possible number. They are:");
+
+    for (int i = 0; i < numOneSpotIndexes.size(); i++) {
+      ArrayList<Integer> smallSquareInfo = bInfo.get(numOneSpotIndexes.get(i));
+      println(bInfo.get(numOneSpotIndexes.get(i)));
+      int bX = smallSquareInfo.get(0);
+      int bY = smallSquareInfo.get(1);
+      int sX = smallSquareInfo.get(2);
+      int sY = smallSquareInfo.get(3);
+
+      //int value = smallSquareInfo.get(5);
+
+      println("One Number: " + bX + " " + bY + " " + sX + " " + sY);
+
+      SmallSquare current = board.getSmallSquare(bX, bY, sX, sY);
+
+      println("One Number: " + smallSquareInfo.get(0) + " " + smallSquareInfo.get(1) + " " + smallSquareInfo.get(2) + " " + smallSquareInfo.get(3));
+
+      for (int j = 0; j < current.possibleNumbers.length; j++) {
+        if (current.possibleNumbers[j] == 1) {
+          j++;
+          if (j <= 9) {
+            if (current.possibleNumbers[--j] == 1) {
+              int oldValue = 0;
+              if (current.value != 0) {
+                oldValue = current.value; //store old value if its not 0
+              }
+              board.setValue(bX, bY, sX, sY, ++j); //change all other percents to 0%
+              current.changeValue(j);  //change actual value
+              if (oldValue != 0) {
+                board.revertValue(bX, bY, sX, sY, oldValue); //if old value was not 0, change percentages back
+              }
+              println("Set value to " + j);
+              board.calcChance(); //calculate new percentages
+            } else {
+              println("Error! Invalid input! That number is already somewhere else");
+            }
+          } else {
+            println("Error! Invalid input!");
+          }
+        }
+      }
+    }
+
+
+    //for (ArrayList<Integer> smallSquareInfo : bInfo) {
+    //  if (smallSquareInfo.get(4) == 1) {
+    //    println("One Number: " + smallSquareInfo.get(0) + " " + smallSquareInfo.get(1) + " " + smallSquareInfo.get(2) + " " + smallSquareInfo.get(3));
+    //    int a = smallSquareInfo.get(0);
+    //    int b = smallSquareInfo.get(1);
+    //    int c = smallSquareInfo.get(2);
+    //    int d = smallSquareInfo.get(3);
+
+    //    currentClicked.notClicked();
+    //    board.bSquare.get(smallSquareInfo.get(0)).get(smallSquareInfo.get(1)).sSquare.get(smallSquareInfo.get(2)).get(smallSquareInfo.get(3)).isClicked();
+    //    for (int i = 0; i < board.bSquare.get(smallSquareInfo.get(0)).get(smallSquareInfo.get(1)).sSquare.get(smallSquareInfo.get(2)).get(smallSquareInfo.get(3)).possibleNumbers.length; i++) {
+    //      if (board.bSquare.get(smallSquareInfo.get(0)).get(smallSquareInfo.get(1)).sSquare.get(smallSquareInfo.get(2)).get(smallSquareInfo.get(3)).possibleNumbers[i] == 1) {
+    //        i++;
+    //        if (i != 0) {
+    //          if (i <= 9) {
+    //            if (currentClicked.possibleNumbers[--i] == 1) {
+    //              if (board.bSquare.get(a).get(b).sSquare.get(c).get(d) == currentClicked) {
+    //                int oldValue = 0;
+    //                if (currentClicked.value != 0) {
+    //                  oldValue = currentClicked.value; //store old value if its not 0
+    //                }
+    //                board.setValue(a, b, c, d, ++i); //change all other percents to 0%
+    //                currentClicked.changeValue(i);  //change actual value
+    //                if (oldValue != 0) {
+    //                  board.revertValue(a, b, c, d, oldValue); //if old value was not 0, change percentages back
+    //                }
+    //                println("Set value to " + i);
+    //                board.calcChance(); //calculate new percentages
+    //              }
+    //            } else {
+    //              println("Error! Invalid input! That number is already somewhere else");
+    //            }
+    //          } else {
+    //            println("Error! Invalid input!");
+    //          }
+    //        }
+    //      }
+    //    }
+    //  }
+    //}
+
+
+
+    for (int i = 0; i < numHundredIndexes.size(); i++) {
+      println(bInfo.get(numHundredIndexes.get(i)));
+      ArrayList<Integer> smallSquareInfo = bInfo.get(numHundredIndexes.get(i));
+
+      int bX = smallSquareInfo.get(0);
+      int bY = smallSquareInfo.get(1);
+      int sX = smallSquareInfo.get(2);
+      int sY = smallSquareInfo.get(3);
+
+      int value = smallSquareInfo.get(5);
+
+      SmallSquare current = board.getSmallSquare(bX, bY, sX, sY);
+    }
+
+    for (ArrayList<Integer> smallSquareInfo : bInfo) {
+      if (smallSquareInfo.get(6) == 100) {
+        println("100%: " + smallSquareInfo.get(0) + " " + smallSquareInfo.get(1) + " " + smallSquareInfo.get(2) + " " + smallSquareInfo.get(3));
+        int a = smallSquareInfo.get(0);
+        int b = smallSquareInfo.get(1);
+        int c = smallSquareInfo.get(2);
+        int d = smallSquareInfo.get(3);
+        currentClicked.notClicked();
+        board.bSquare.get(smallSquareInfo.get(0)).get(smallSquareInfo.get(1)).sSquare.get(smallSquareInfo.get(2)).get(smallSquareInfo.get(3)).isClicked();
+        int i = smallSquareInfo.get(5);
+        i++;
+        if (i != 0) {
+          if (i <= 9) {
+            if (currentClicked.possibleNumbers[--i] == 1) {
+              if (board.bSquare.get(a).get(b).sSquare.get(c).get(d) == currentClicked) {
+                int oldValue = 0;
+                if (currentClicked.value != 0) {
+                  oldValue = currentClicked.value; //store old value if its not 0
+                }
+                board.setValue(a, b, c, d, ++i); //change all other percents to 0%
+                currentClicked.changeValue(i);  //change actual value
+                if (oldValue != 0) {
+                  board.revertValue(a, b, c, d, oldValue); //if old value was not 0, change percentages back
+                }
+                println("Set value to " + i);
+                board.calcChance(); //calculate new percentages
+              }
+            } else {
+              println("Error! Invalid input! That number is already somewhere else");
+            }
+          } else {
+            println("Error! Invalid input!");
+          }
+        }
+      }
+    }
+  }
+}
+
